@@ -1,0 +1,62 @@
++----------+---------------+-----------------+--------------------+------------------+
+| owner_id | full_name     | registered_pets | total_appointments | joined_row_slots |
++----------+---------------+-----------------+--------------------+------------------+
+|        1 | Maria Santos  |               1 |                  1 |                1 |
+|        2 | Carlo Mendoza |               1 |                  1 |                1 |
+|        3 | Liza Gomez    |               1 |                  1 |                1 |
+|        4 | Tessa Uy      |               0 |                  0 |                1 |
++----------+---------------+-----------------+--------------------+------------------+
++----------+---------------+------------------------+
+| owner_id | full_name     | scheduled_appointments |
++----------+---------------+------------------------+
+|        1 | Maria Santos  |                      1 |
+|        2 | Carlo Mendoza |                      0 |
+|        3 | Liza Gomez    |                      0 |
+|        4 | Tessa Uy      |                      0 |
++----------+---------------+------------------------+
++----------------+----------+---------------+-----------------+------------------+-----------+---------------------+
+| appointment_id | pet_name | owner_name    | vet_name        | appointment_date | status    | vet_available_slots |
++----------------+----------+---------------+-----------------+------------------+-----------+---------------------+
+|              1 | Buddy    | Maria Santos  | Dr. Elena Ramos | 2026-11-20       | SCHEDULED |                   5 |
+|              2 | Mochi    | Carlo Mendoza | Dr. Marco Silva | 2026-11-21       | CONFIRMED |                   5 |
+|              3 | Bruno    | Liza Gomez    | Dr. Elena Ramos | 2026-11-22       | COMPLETED |                   5 |
++----------------+----------+---------------+-----------------+------------------+-----------+---------------------+
++----+-------------+-------+------------+--------+---------------------------------------------+---------+---------+--------------------------------+------+----------+-----------------------------+
+| id | select_type | table | partitions | type   | possible_keys                               | key     | key_len | ref                            | rows | filtered | Extra                       |
++----+-------------+-------+------------+--------+---------------------------------------------+---------+---------+--------------------------------+------+----------+-----------------------------+
+|  1 | SIMPLE      | a     | NULL       | ALL    | uq_pet_appointment_date,fk_appointments_vet | NULL    | NULL    | NULL                           |    3 |    33.33 | Using where; Using filesort |
+|  1 | SIMPLE      | p     | NULL       | eq_ref | PRIMARY                                     | PRIMARY | 8       | vetclinic_f4_verify.a.pet_id   |    1 |   100.00 | NULL                        |
+|  1 | SIMPLE      | v     | NULL       | eq_ref | PRIMARY                                     | PRIMARY | 8       | vetclinic_f4_verify.a.vet_id   |    1 |   100.00 | NULL                        |
+|  1 | SIMPLE      | o     | NULL       | eq_ref | PRIMARY                                     | PRIMARY | 8       | vetclinic_f4_verify.p.owner_id |    1 |   100.00 | NULL                        |
++----+-------------+-------+------------+--------+---------------------------------------------+---------+---------+--------------------------------+------+----------+-----------------------------+
+mysql.exe : ERROR 1062 (23000) at line 55: Duplicate entry 'maria.santos@example.com' for key 'owners.uq_owners_email'
+At line:20 char:57
++ ... sql" -Raw | & "$mysqlBin\mysql.exe" -h 127.0.0.1 -P 3307 -u root -D v ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR 1062 (230...q_owners_email':String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ERROR 1452 (23000) at line 59: Cannot add or update a child row: a foreign key constraint fails 
+(`vetclinic_f4_verify`.`appointments`, CONSTRAINT `fk_appointments_pet` FOREIGN KEY (`pet_id`) REFERENCES `pet` (`id`))
+ERROR 3819 (HY000) at line 63: Check constraint 'chk_vet_available_slots' is violated.
++----+-----------------+
+| id | available_slots |
++----+-----------------+
+|  1 |               5 |
++----+-----------------+
++----+-------------+
+| id | visit_count |
++----+-------------+
+|  1 |           0 |
++----+-------------+
+ERROR 1062 (23000) at line 74: Duplicate entry '1-2026-11-20' for key 'appointments.uq_pet_appointment_date'
++----+-----------------+
+| id | available_slots |
++----+-----------------+
+|  1 |               5 |
++----+-----------------+
++----+-------------+
+| id | visit_count |
++----+-------------+
+|  1 |           0 |
++----+-------------+
