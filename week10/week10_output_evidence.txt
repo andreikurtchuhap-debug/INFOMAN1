@@ -1,0 +1,314 @@
+--------------
+DROP DATABASE IF EXISTS infoman1_bookstore
+--------------
+
+--------------
+CREATE DATABASE infoman1_bookstore
+--------------
+
+--------------
+CREATE TABLE products (
+  product_id INT PRIMARY KEY AUTO_INCREMENT,
+  product_name VARCHAR(100),
+  sku VARCHAR(30),
+  price DECIMAL(10,2),
+  stock_quantity INT,
+  status VARCHAR(20)
+)
+--------------
+
+--------------
+CREATE TABLE sales (
+  sale_id INT PRIMARY KEY AUTO_INCREMENT,
+  product_id INT,
+  sale_date DATE,
+  quantity INT,
+  FOREIGN KEY (product_id) REFERENCES products(product_id)
+)
+--------------
+
+--------------
+CREATE TABLE employees (
+  employee_id INT PRIMARY KEY,
+  employee_name VARCHAR(100) NOT NULL,
+  manager_id INT
+)
+--------------
+
+--------------
+CREATE TABLE colors (
+  color_name VARCHAR(30) PRIMARY KEY
+)
+--------------
+
+--------------
+CREATE TABLE sizes (
+  size_name VARCHAR(10) PRIMARY KEY
+)
+--------------
+
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status) VALUES
+  ('Notebook', 'NB-001', 45.00, 100, 'Active'),
+  ('Ballpen', 'BP-001', 15.00, 250, 'Active'),
+  ('USB Drive', 'USB-001', 350.00, 30, 'Active'),
+  ('Ruler', 'RL-001', 25.00, 80, 'Active'),
+  ('Eraser', 'ER-001', 10.00, 200, 'Active')
+--------------
+
+--------------
+INSERT INTO sales (product_id, sale_date, quantity) VALUES
+  (1, '2026-08-10', 5),
+  (2, '2026-08-11', 10)
+--------------
+
+--------------
+INSERT INTO employees VALUES
+  (1, 'Lea Ramos', NULL),
+  (2, 'Carlo Reyes', 1),
+  (3, 'Dana Cruz', 1)
+--------------
+
+--------------
+INSERT INTO colors VALUES ('Red'), ('Blue'), ('Green')
+--------------
+
+--------------
+INSERT INTO sizes VALUES ('S'), ('M'), ('L')
+--------------
+
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status)
+VALUES ('Scientific Calculator', 'CALC-SCI-001', 850.00, 20, 'Active')
+--------------
+
+--------------
+SELECT * FROM products WHERE sku = 'CALC-SCI-001'
+--------------
+
++------------+-----------------------+--------------+--------+----------------+--------+
+| product_id | product_name          | sku          | price  | stock_quantity | status |
++------------+-----------------------+--------------+--------+----------------+--------+
+|          6 | Scientific Calculator | CALC-SCI-001 | 850.00 |             20 | Active |
++------------+-----------------------+--------------+--------+----------------+--------+
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status)
+VALUES ('Compass', 'CMP-001', 120.00, 50, 'Active')
+--------------
+
+--------------
+SELECT * FROM products WHERE sku = 'CMP-001'
+--------------
+
++------------+--------------+---------+--------+----------------+--------+
+| product_id | product_name | sku     | price  | stock_quantity | status |
++------------+--------------+---------+--------+----------------+--------+
+|          7 | Compass      | CMP-001 | 120.00 |             50 | Active |
++------------+--------------+---------+--------+----------------+--------+
+--------------
+SELECT product_id, product_name, sku, price FROM products WHERE product_id = 6
+--------------
+
++------------+-----------------------+--------------+--------+
+| product_id | product_name          | sku          | price  |
++------------+-----------------------+--------------+--------+
+|          6 | Scientific Calculator | CALC-SCI-001 | 850.00 |
++------------+-----------------------+--------------+--------+
+--------------
+UPDATE products SET price = 875.00 WHERE product_id = 6
+--------------
+
+--------------
+SELECT product_id, product_name, sku, price FROM products WHERE product_id = 6
+--------------
+
++------------+-----------------------+--------------+--------+
+| product_id | product_name          | sku          | price  |
++------------+-----------------------+--------------+--------+
+|          6 | Scientific Calculator | CALC-SCI-001 | 875.00 |
++------------+-----------------------+--------------+--------+
+--------------
+SELECT product_id, product_name, sku FROM products WHERE product_id = 5
+--------------
+
++------------+--------------+--------+
+| product_id | product_name | sku    |
++------------+--------------+--------+
+|          5 | Eraser       | ER-001 |
++------------+--------------+--------+
+--------------
+DELETE FROM products WHERE product_id = 5
+--------------
+
+--------------
+SELECT product_id, product_name, sku, price, stock_quantity, status FROM products ORDER BY product_id
+--------------
+
++------------+-----------------------+--------------+--------+----------------+--------+
+| product_id | product_name          | sku          | price  | stock_quantity | status |
++------------+-----------------------+--------------+--------+----------------+--------+
+|          1 | Notebook              | NB-001       |  45.00 |            100 | Active |
+|          2 | Ballpen               | BP-001       |  15.00 |            250 | Active |
+|          3 | USB Drive             | USB-001      | 350.00 |             30 | Active |
+|          4 | Ruler                 | RL-001       |  25.00 |             80 | Active |
+|          6 | Scientific Calculator | CALC-SCI-001 | 875.00 |             20 | Active |
+|          7 | Compass               | CMP-001      | 120.00 |             50 | Active |
++------------+-----------------------+--------------+--------+----------------+--------+
+--------------
+SELECT
+  e.employee_id,
+  e.employee_name AS employee,
+  m.employee_name AS manager
+FROM employees AS e
+LEFT JOIN employees AS m
+  ON e.manager_id = m.employee_id
+ORDER BY e.employee_id
+--------------
+
++-------------+-------------+-----------+
+| employee_id | employee    | manager   |
++-------------+-------------+-----------+
+|           1 | Lea Ramos   | NULL      |
+|           2 | Carlo Reyes | Lea Ramos |
+|           3 | Dana Cruz   | Lea Ramos |
++-------------+-------------+-----------+
+--------------
+SELECT c.color_name, s.size_name
+FROM colors AS c
+CROSS JOIN sizes AS s
+ORDER BY c.color_name, s.size_name
+--------------
+
++------------+-----------+
+| color_name | size_name |
++------------+-----------+
+| Blue       | L         |
+| Blue       | M         |
+| Blue       | S         |
+| Green      | L         |
+| Green      | M         |
+| Green      | S         |
+| Red        | L         |
+| Red        | M         |
+| Red        | S         |
++------------+-----------+
+--------------
+SELECT COUNT(*) AS total_combinations
+FROM colors AS c
+CROSS JOIN sizes AS s
+--------------
+
++--------------------+
+| total_combinations |
++--------------------+
+|                  9 |
++--------------------+
+--------------
+ALTER TABLE employees
+  ADD COLUMN contact_number VARCHAR(20)
+--------------
+
+--------------
+ALTER TABLE products
+  MODIFY COLUMN product_name VARCHAR(100) NOT NULL,
+  ADD CONSTRAINT uq_products_sku UNIQUE (sku),
+  ADD CONSTRAINT chk_products_price_pos CHECK (price > 0)
+--------------
+
+--------------
+UPDATE employees
+SET contact_number = '09171234567'
+WHERE employee_id = 1
+--------------
+
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status)
+VALUES ('Highlighter', 'HL-001', 35.00, 60, 'Active')
+--------------
+
+--------------
+SELECT employee_id, employee_name, contact_number FROM employees ORDER BY employee_id
+--------------
+
++-------------+---------------+----------------+
+| employee_id | employee_name | contact_number |
++-------------+---------------+----------------+
+|           1 | Lea Ramos     | 09171234567    |
+|           2 | Carlo Reyes   | NULL           |
+|           3 | Dana Cruz     | NULL           |
++-------------+---------------+----------------+
+--------------
+SELECT product_id, product_name, sku, price FROM products ORDER BY product_id
+--------------
+
++------------+-----------------------+--------------+--------+
+| product_id | product_name          | sku          | price  |
++------------+-----------------------+--------------+--------+
+|          1 | Notebook              | NB-001       |  45.00 |
+|          2 | Ballpen               | BP-001       |  15.00 |
+|          3 | USB Drive             | USB-001      | 350.00 |
+|          4 | Ruler                 | RL-001       |  25.00 |
+|          6 | Scientific Calculator | CALC-SCI-001 | 875.00 |
+|          7 | Compass               | CMP-001      | 120.00 |
+|          8 | Highlighter           | HL-001       |  35.00 |
++------------+-----------------------+--------------+--------+
+--------------
+DESCRIBE products
+--------------
+
++----------------+---------------+------+-----+---------+----------------+
+| Field          | Type          | Null | Key | Default | Extra          |
++----------------+---------------+------+-----+---------+----------------+
+| product_id     | int           | NO   | PRI | NULL    | auto_increment |
+| product_name   | varchar(100)  | NO   |     | NULL    |                |
+| sku            | varchar(30)   | YES  | UNI | NULL    |                |
+| price          | decimal(10,2) | YES  |     | NULL    |                |
+| stock_quantity | int           | YES  |     | NULL    |                |
+| status         | varchar(20)   | YES  |     | NULL    |                |
++----------------+---------------+------+-----+---------+----------------+
+--------------
+DESCRIBE employees
+--------------
+
++----------------+--------------+------+-----+---------+-------+
+| Field          | Type         | Null | Key | Default | Extra |
++----------------+--------------+------+-----+---------+-------+
+| employee_id    | int          | NO   | PRI | NULL    |       |
+| employee_name  | varchar(100) | NO   |     | NULL    |       |
+| manager_id     | int          | YES  |     | NULL    |       |
+| contact_number | varchar(20)  | YES  |     | NULL    |       |
++----------------+--------------+------+-----+---------+-------+
+
+=== REJECTED WRITES TEST ===
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status) VALUES (NULL, 'NULL-001', 20.00, 10, 'Active')
+--------------
+
+mysql.exe : ERROR 1048 (23000) at line 2: Column 'product_name' cannot be null
+At line:8 char:26
++ ... = ($negSql | & $mysql -h 127.0.0.1 -P 3307 -u root -f -v 2>&1 | Out-S ...
++                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR 1048 (230... cannot be null:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status) VALUES ('Notebook Copy', 'NB-001', 45.00, 10, 'Active')
+ERROR 1062 (23000) at line 3: Duplicate entry 'NB-001' for key 'products.uq_products_sku'
+--------------
+
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status) VALUES ('Free Item', 'FREE-001', 0.00, 10, 'Active')
+--------------
+
+ERROR 3819 (HY000) at line 4: Check constraint 'chk_products_price_pos' is violated.
+--------------
+INSERT INTO products (product_name, sku, price, stock_quantity, status) VALUES ('Bad Price', 'BAD-001', 'abc', 10, 'Active')
+--------------
+
+ERROR 1366 (HY000) at line 5: Incorrect decimal value: 'abc' for column 'price' at row 1
+--------------
+UPDATE employees SET contact_number = '09171234567890123456789' WHERE employee_id = 1
+--------------
+
+ERROR 1406 (22001) at line 6: Data too long for column 'contact_number' at row 1
+
