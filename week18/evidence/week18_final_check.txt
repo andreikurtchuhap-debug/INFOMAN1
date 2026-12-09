@@ -1,0 +1,36 @@
++---------------+
+| mysql_version |
++---------------+
+| 8.0.46        |
++---------------+
++------------------------------+
+| Tables_in_vetclinic_f6_final |
++------------------------------+
+| app_users                    |
+| appointments                 |
+| courses                      |
+| departments                  |
+| employees                    |
+| enrollment                   |
+| owners                       |
+| pet                          |
+| students                     |
+| user_profiles                |
+| v_appointment_summary        |
+| v_vet_workload               |
+| veterinarians                |
++------------------------------+
++----------------+----------+---------------+-----------------+-----------+---------------------+
+| appointment_id | pet_name | owner_name    | vet_name        | status    | vet_available_slots |
++----------------+----------+---------------+-----------------+-----------+---------------------+
+|              1 | Buddy    | Maria Santos  | Dr. Elena Ramos | SCHEDULED |                   5 |
+|              2 | Mochi    | Carlo Mendoza | Dr. Marco Silva | CONFIRMED |                   5 |
+|              3 | Bruno    | Liza Gomez    | Dr. Elena Ramos | COMPLETED |                   5 |
++----------------+----------+---------------+-----------------+-----------+---------------------+
++--------+----------------+------------------+-----------------+--------------------+
+| vet_id | license_number | vet_name         | available_slots | total_appointments |
++--------+----------------+------------------+-----------------+--------------------+
+|      1 | VET-101        | Dr. Elena Ramos  |               5 |                  2 |
+|      2 | VET-102        | Dr. Marco Silva  |               5 |                  1 |
+|      3 | VET-103        | Dr. Nina Velasco |               5 |                  0 |
++--------+----------------+------------------+-----------------+--------------------+

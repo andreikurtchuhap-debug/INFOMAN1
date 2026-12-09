@@ -1,0 +1,113 @@
+=== WEEK 15 (F3) LEAST-PRIVILEGE & GRANT/REVOKE VERIFICATION ===
+--- 1. View Security Context (Administrator SHOW CREATE VIEW) ---
+*************************** 1. row ***************************
+                View: v_appointment_summary
+         Create View: CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `v_appointment_summary` AS select `a`.`id` AS `appointment_id`,`a`.`appointment_date` AS `appointment_date`,`a`.`status` AS `status`,`a`.`reason` AS `reason`,`p`.`id` AS `pet_id`,`p`.`microchip_number` AS `microchip_number`,`p`.`name` AS `pet_name`,`p`.`species` AS `species`,`o`.`id` AS `owner_id`,`o`.`full_name` AS `owner_name`,`o`.`email` AS `owner_email`,`v`.`id` AS `vet_id`,`v`.`full_name` AS `vet_name`,`v`.`specialization` AS `specialization`,`v`.`available_slots` AS `vet_available_slots` from (((`appointments` `a` join `pet` `p` on((`a`.`pet_id` = `p`.`id`))) left join `owners` `o` on((`p`.`owner_id` = `o`.`id`))) join `veterinarians` `v` on((`a`.`vet_id` = `v`.`id`)))
+character_set_client: cp850
+collation_connection: cp850_general_ci
+
+--- 2. Runtime Identity Verification (vetclinic_app@localhost) ---
++-------------------------+-------------------------+---------------------+
+| USER()                  | CURRENT_USER()          | DATABASE()          |
++-------------------------+-------------------------+---------------------+
+| vetclinic_app@localhost | vetclinic_app@localhost | vetclinic_f3_verify |
++-------------------------+-------------------------+---------------------+
++------------------------------------------------------------------------------------------------+
+| Grants for vetclinic_app@localhost                                                             |
++------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `vetclinic_app`@`localhost`                                              |
+| GRANT SELECT, INSERT, UPDATE, DELETE ON `vetclinic_f3_verify`.* TO `vetclinic_app`@`localhost` |
++------------------------------------------------------------------------------------------------+
+
+--- 3. Runtime Allowed DML CRUD (vetclinic_app@localhost: INSERT, SELECT, UPDATE, DELETE) ---
++----+-------------------+---------------------------+
+| id | full_name         | email                     |
++----+-------------------+---------------------------+
+|  4 | Andrei Test Owner | andrei.f3test@example.com |
++----+-------------------+---------------------------+
++----+-------------------+-------------+
+| id | full_name         | phone       |
++----+-------------------+-------------+
+|  4 | Andrei Test Owner | 09179998877 |
++----+-------------------+-------------+
++------------------+
+| remaining_owners |
++------------------+
+|                3 |
++------------------+
+
+--- 4. Runtime Denied DDL Schema Modification (vetclinic_app@localhost: CREATE/ALTER denied) ---
+mysql.exe : ERROR 1142 (42000) at line 1: CREATE command denied to user 'vetclinic_app'@'localhost' for table 
+'unauthorized_audit_table'
+At line:59 char:126
++ ... HAR(10);" | & "$mysqlBin\mysql.exe" -h 127.0.0.1 -P 3307 -u vetclinic ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR 1142 (420...ed_audit_table':String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ERROR 1142 (42000) at line 1: ALTER command denied to user 'vetclinic_app'@'localhost' for table 'owners'
+
+--- 5. Report Identity Verification & Approved View Read (vetclinic_report@localhost) ---
++----------------------------+----------------------------+---------------------+
+| USER()                     | CURRENT_USER()             | DATABASE()          |
++----------------------------+----------------------------+---------------------+
+| vetclinic_report@localhost | vetclinic_report@localhost | vetclinic_f3_verify |
++----------------------------+----------------------------+---------------------+
++-------------------------------------------------------------------------------------------------+
+| Grants for vetclinic_report@localhost                                                           |
++-------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `vetclinic_report`@`localhost`                                            |
+| GRANT SELECT ON `vetclinic_f3_verify`.`v_appointment_summary` TO `vetclinic_report`@`localhost` |
+| GRANT SELECT ON `vetclinic_f3_verify`.`v_vet_workload` TO `vetclinic_report`@`localhost`        |
++-------------------------------------------------------------------------------------------------+
++----------------+----------+---------------+-----------------+-----------+
+| appointment_id | pet_name | owner_name    | vet_name        | status    |
++----------------+----------+---------------+-----------------+-----------+
+|              1 | Buddy    | Maria Santos  | Dr. Elena Ramos | SCHEDULED |
+|              2 | Mochi    | Carlo Mendoza | Dr. Marco Silva | CONFIRMED |
+|              3 | Bruno    | Liza Gomez    | Dr. Elena Ramos | COMPLETED |
++----------------+----------+---------------+-----------------+-----------+
+
+--- 6. Report Denied Base-Table Read & Write (vetclinic_report@localhost) ---
+mysql.exe : ERROR 1142 (42000) at line 1: SELECT command denied to user 'vetclinic_report'@'localhost' for table 
+'owners'
+At line:69 char:106
++ ...  id = 1;" | & "$mysqlBin\mysql.exe" -h 127.0.0.1 -P 3307 -u vetclinic ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR 1142 (420... table 'owners':String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ERROR 1142 (42000) at line 1: UPDATE command denied to user 'vetclinic_report'@'localhost' for table 'appointments'
+
+--- 7. After REVOKE SELECT: Reconnected Report Session Denied ---
++------------------------------------------------------------------------------------------+
+| Grants for vetclinic_report@localhost                                                    |
++------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `vetclinic_report`@`localhost`                                     |
+| GRANT SELECT ON `vetclinic_f3_verify`.`v_vet_workload` TO `vetclinic_report`@`localhost` |
++------------------------------------------------------------------------------------------+
+mysql.exe : ERROR 1142 (42000) at line 1: SELECT command denied to user 'vetclinic_report'@'localhost' for table 
+'v_appointment_summary'
+At line:78 char:83
++ ... summary;" | & "$mysqlBin\mysql.exe" -h 127.0.0.1 -P 3307 -u vetclinic ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR 1142 (420...ntment_summary':String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+--- 8. After Restoring Intended GRANT SELECT: Report Read Works Again ---
++-------------------------------------------------------------------------------------------------+
+| Grants for vetclinic_report@localhost                                                           |
++-------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `vetclinic_report`@`localhost`                                            |
+| GRANT SELECT ON `vetclinic_f3_verify`.`v_appointment_summary` TO `vetclinic_report`@`localhost` |
+| GRANT SELECT ON `vetclinic_f3_verify`.`v_vet_workload` TO `vetclinic_report`@`localhost`        |
++-------------------------------------------------------------------------------------------------+
++----------------+----------+-----------------+-----------+
+| appointment_id | pet_name | vet_name        | status    |
++----------------+----------+-----------------+-----------+
+|              1 | Buddy    | Dr. Elena Ramos | SCHEDULED |
+|              2 | Mochi    | Dr. Marco Silva | CONFIRMED |
+|              3 | Bruno    | Dr. Elena Ramos | COMPLETED |
++----------------+----------+-----------------+-----------+
+

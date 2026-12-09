@@ -1,0 +1,73 @@
+=== WEEK 17 (F5) BACKUP, RESTORE & RELEASE UAT EVIDENCE ===
+MySQL Server: 8.0.46
+mysqldump: mysqldump  Ver 8.0.46 for Win64 on x86_64 (MySQL Community Server - GPL)
+
+--- 1. Source DB (vetclinic_f5_source) Row Counts Before Backup ---
++---------------+-----+
+| tbl           | cnt |
++---------------+-----+
+| owners        |   3 |
+| pet           |   3 |
+| veterinarians |   3 |
+| appointments  |   4 |
++---------------+-----+
+
+--- 2. Restored DB (vetclinic_restore_check) Row Counts & View Output ---
++---------------+-----+
+| tbl           | cnt |
++---------------+-----+
+| owners        |   3 |
+| pet           |   3 |
+| veterinarians |   3 |
+| appointments  |   4 |
++---------------+-----+
++----------------+----------+---------------+-----------------+------------------+---------------------+
+| appointment_id | pet_name | owner_name    | vet_name        | appointment_date | vet_available_slots |
++----------------+----------+---------------+-----------------+------------------+---------------------+
+|              1 | Buddy    | Maria Santos  | Dr. Elena Ramos | 2026-11-20       |                   4 |
+|              2 | Mochi    | Carlo Mendoza | Dr. Marco Silva | 2026-11-21       |                   5 |
+|              3 | Bruno    | Liza Gomez    | Dr. Elena Ramos | 2026-11-22       |                   4 |
+|              4 | Buddy    | Maria Santos  | Dr. Elena Ramos | 2026-12-20       |                   4 |
++----------------+----------+---------------+-----------------+------------------+---------------------+
+
+--- 3. Restored Constraint Verification (veterinarians CHECK preserved) ---
+*************************** 1. row ***************************
+       Table: veterinarians
+Create Table: CREATE TABLE `veterinarians` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `available_slots` int NOT NULL,
+  `full_name` varchar(120) NOT NULL,
+  `license_number` varchar(30) NOT NULL,
+  `specialization` varchar(80) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_veterinarians_license` (`license_number`),
+  CONSTRAINT `chk_vet_available_slots` CHECK ((`available_slots` >= 0))
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+--- 4. Restricted Grants on vetclinic_restore_check ---
+GRANT USAGE ON *.* TO `vetclinic_app`@`localhost`
+GRANT SELECT, INSERT, UPDATE, DELETE ON `vetclinic_restore_check`.* TO `vetclinic_app`@`localhost`
+GRANT USAGE ON *.* TO `vetclinic_report`@`localhost`
+GRANT SELECT ON `vetclinic_restore_check`.`v_appointment_summary` TO `vetclinic_report`@`localhost`
+GRANT SELECT ON `vetclinic_restore_check`.`v_vet_workload` TO `vetclinic_report`@`localhost`
+
+--- 5. Release UAT Scenarios Against Restored DB (vetclinic_restore_check) ---
+UAT-1a Health Probe: {"database":"UP","status":"UP"} HTTP_CODE=200
+Manager Login: {"username":"clinic_manager","roles":["ROLE_MANAGER","FACTOR_PASSWORD"]} HTTP_CODE=200
+UAT-1b Create Owner: {"id":4,"fullName":"Tessa Uy","email":"tessa.restore@example.com","phone":"09178889900"} HTTP_CODE=201
+UAT-2 Update Appointment #1 (PATCH): {"id":1,"petId":1,"petName":"Buddy","vetId":1,"vetName":"Dr. Elena Ramos","appointmentDate":"2026-11-20","reason":"Annual Vaccination","status":"CONFIRMED"} HTTP_CODE=200
+UAT-3 Delete Owner #1 Guard (409 expected): {"status":409,"message":"Cannot delete owner ID 1 because they still have registered pets","timestamp":"2026-12-09T23:36:56.2767164","errors":null} HTTP_CODE=409
+UAT-4a Atomic Booking Commit: {"id":5,"petId":1,"petName":"Buddy","vetId":1,"vetName":"Dr. Elena Ramos","appointmentDate":"2026-12-25","reason":"Restored Release Checkup","status":"SCHEDULED"} HTTP_CODE=201
+UAT-4b Atomic Booking Duplicate Rollback (409): {"status":409,"message":"could not execute statement [Duplicate entry '1-2026-12-25' for key 'appointments.uk_pet_appointment_date'] [insert into appointments (appointment_date,pet_id,reason,status,vet_id) values (?,?,?,?,?)]; SQL [insert into appointments (appointment_date,pet_id,reason,status,vet_id) values (?,?,?,?,?)]; constraint [appointments.uk_pet_appointment_date]","timestamp":"2026-12-09T23:36:56.5484588","errors":null} HTTP_CODE=409
+UAT-5a Reader Mutation Denied (403): {"status":403,"message":"Access denied: insufficient permissions or invalid CSRF token","timestamp":"2026-12-09T23:36:56.851269100","errors":null} HTTP_CODE=403
+UAT-5b Report User Query on Restored v_appointment_summary After App Mutations:
++----------------+----------+-----------------+------------------+-----------+---------------------+
+| appointment_id | pet_name | vet_name        | appointment_date | status    | vet_available_slots |
++----------------+----------+-----------------+------------------+-----------+---------------------+
+|              1 | Buddy    | Dr. Elena Ramos | 2026-11-20       | CONFIRMED |                   3 |
+|              2 | Mochi    | Dr. Marco Silva | 2026-11-21       | CONFIRMED |                   5 |
+|              3 | Bruno    | Dr. Elena Ramos | 2026-11-22       | COMPLETED |                   3 |
+|              4 | Buddy    | Dr. Elena Ramos | 2026-12-20       | SCHEDULED |                   3 |
+|              5 | Buddy    | Dr. Elena Ramos | 2026-12-25       | SCHEDULED |                   3 |
++----------------+----------+-----------------+------------------+-----------+---------------------+
+
