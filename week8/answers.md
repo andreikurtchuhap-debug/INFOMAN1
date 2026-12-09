@@ -1,8 +1,8 @@
 # INFOMAN1 — Week 8: Employee Payroll Query Lab
 
-**Name:** Brianna T. Bustamante  
-**Student ID:** [ADD YOUR STUDENT ID]  
-**Repository:** https://github.com/unforgettabri/infoman1  
+**Name:** Andrei Kurt Chu Hap  
+**Student ID:** 3102379  
+**Repository:** https://github.com/andreikurtchuhap-debug/INFOMAN1  
 **Date:** November 12, 2026
 
 ---

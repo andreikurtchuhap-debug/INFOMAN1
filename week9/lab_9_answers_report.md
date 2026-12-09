@@ -1,8 +1,8 @@
 # INFOMAN1 — Lab 9: Multi-Table Join Practical Test
 
-**Name:** [Your Name]  
-**Student ID:** [Your Student ID]  
-**Repository:** [Your GitHub Repository Link]  
+**Name:** Andrei Kurt Chu Hap  
+**Student ID:** 3102379  
+**Repository:** https://github.com/andreikurtchuhap-debug/INFOMAN1  
 **Date:** November 14, 2026
 
 ## Task 1 — INNER JOIN Basics
@@ -13,7 +13,7 @@ To see which students have placed orders, I connected the `students` table to th
 
 ### Code / Query Used
 
-See `week9_joins.sql`, Task 1.
+See `week_9_multi_table_joins_sql.sql`, Task 1.
 
 ### Actual Output
 
@@ -41,7 +41,7 @@ When the goal is to audit the entire student roster rather than just active cust
 
 **Code / Query Used**
 
-See `week9_joins.sql`, Task 2A.
+See `week_9_multi_table_joins_sql.sql`, Task 2A.
 
 **Actual Output**
 
@@ -59,7 +59,7 @@ See `week9_joins.sql`, Task 2A.
 
 **Code / Query Used**
 
-See `week9_joins.sql`, Task 2B.
+See `week_9_multi_table_joins_sql.sql`, Task 2B.
 
 **Actual Output**
 
@@ -86,7 +86,7 @@ Building a complete receipt breakdown requires pulling data across four normaliz
 
 ### Code / Query Used
 
-See `week9_joins.sql`, Task 3.
+See `week_9_multi_table_joins_sql.sql`, Task 3.
 
 ### Actual Output
 
@@ -115,7 +115,7 @@ This task tests how SQL's order of execution affects outer joins when filtering 
 
 **Code / Query Used**
 
-See `week9_joins.sql`, Task 4A.
+See `week_9_multi_table_joins_sql.sql`, Task 4A.
 
 **Actual Output**
 
@@ -134,7 +134,7 @@ See `week9_joins.sql`, Task 4A.
 
 **Code / Query Used**
 
-See `week9_joins.sql`, Task 4B.
+See `week_9_multi_table_joins_sql.sql`, Task 4B.
 
 **Actual Output**
 
@@ -179,4 +179,4 @@ The main pitfall I encountered in this lab was the "silent" `INNER JOIN` in Task
 - [x] Task 5 — Reflection within the required word range
 - [x] All queries executed successfully in MySQL
 - [x] Save actual query output as evidence
-- [ ] Commit and push Week 9 files to GitHub
+- [x] Commit and push Week 9 files to GitHub
