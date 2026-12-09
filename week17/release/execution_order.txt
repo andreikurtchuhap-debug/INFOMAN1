@@ -1,0 +1,15 @@
+INFOMAN1 Week 17 (F5) — Release Database Execution Order
+================================================================
+1. Create an empty target database (as DBA/maintainer):
+   CREATE DATABASE vetclinic_finals CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+2. Apply schema (tables & constraints in parent-before-child order):
+   mysql -u <maintainer> -p -D vetclinic_finals < release/schema.sql
+3. Apply synthetic seed records:
+   mysql -u <maintainer> -p -D vetclinic_finals < release/seed.sql
+4. Apply approved join reporting views:
+   mysql -u <maintainer> -p -D vetclinic_finals < release/views.sql
+5. Provision least-privilege runtime and report accounts (with local passwords substituted):
+   mysql -u <maintainer> -p < release/access_control_local.sql
+6. Export runtime environment variables (DB_URL, DB_USERNAME, DB_PASSWORD) and boot
+   WEBDEV2 packaged JAR with:
+   java -jar target/tasktracker-0.0.1-SNAPSHOT.jar --spring.profiles.active=release
