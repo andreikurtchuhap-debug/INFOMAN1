@@ -1,0 +1,177 @@
+--------------
+DROP DATABASE IF EXISTS toolshare_prelim
+--------------
+
+--------------
+CREATE DATABASE toolshare_prelim
+--------------
+
+--------------
+CREATE TABLE storage_location (
+    location_code VARCHAR(10) PRIMARY KEY,
+    description VARCHAR(100) NOT NULL
+) ENGINE=InnoDB
+--------------
+
+--------------
+CREATE TABLE member (
+    member_id INT PRIMARY KEY,
+    member_name VARCHAR(100) NOT NULL,
+    phone VARCHAR(20) NULL,
+    join_date DATE NOT NULL
+) ENGINE=InnoDB
+--------------
+
+--------------
+CREATE TABLE tool (
+    tool_id INT PRIMARY KEY,
+    tool_name VARCHAR(100) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    purchase_date DATE NOT NULL,
+    location_code VARCHAR(10) NOT NULL,
+    CONSTRAINT fk_tool_location
+        FOREIGN KEY (location_code) REFERENCES storage_location (location_code)
+) ENGINE=InnoDB
+--------------
+
+--------------
+CREATE TABLE certification (
+    cert_id INT PRIMARY KEY,
+    cert_name VARCHAR(100) NOT NULL
+) ENGINE=InnoDB
+--------------
+
+--------------
+CREATE TABLE tool_requirement (
+    tool_id INT NOT NULL,
+    cert_id INT NOT NULL,
+    PRIMARY KEY (tool_id, cert_id),
+    CONSTRAINT fk_tr_tool
+        FOREIGN KEY (tool_id) REFERENCES tool (tool_id),
+    CONSTRAINT fk_tr_cert
+        FOREIGN KEY (cert_id) REFERENCES certification (cert_id)
+) ENGINE=InnoDB
+--------------
+
+--------------
+CREATE TABLE member_certification (
+    member_id INT NOT NULL,
+    cert_id INT NOT NULL,
+    completion_date DATE NOT NULL,
+    PRIMARY KEY (member_id, cert_id),
+    CONSTRAINT fk_mc_member
+        FOREIGN KEY (member_id) REFERENCES member (member_id),
+    CONSTRAINT fk_mc_cert
+        FOREIGN KEY (cert_id) REFERENCES certification (cert_id)
+) ENGINE=InnoDB
+--------------
+
+--------------
+CREATE TABLE borrowing (
+    borrow_id INT PRIMARY KEY,
+    member_id INT NOT NULL,
+    tool_id INT NOT NULL,
+    borrow_date DATE NOT NULL,
+    return_date DATE NULL,
+    CONSTRAINT fk_borrowing_member
+        FOREIGN KEY (member_id) REFERENCES member (member_id),
+    CONSTRAINT fk_borrowing_tool
+        FOREIGN KEY (tool_id) REFERENCES tool (tool_id)
+) ENGINE=InnoDB
+--------------
+
+--------------
+SHOW TABLES
+--------------
+
++----------------------------+
+| Tables_in_toolshare_prelim |
++----------------------------+
+| borrowing                  |
+| certification              |
+| member                     |
+| member_certification       |
+| storage_location           |
+| tool                       |
+| tool_requirement           |
++----------------------------+
+--------------
+DESCRIBE storage_location
+--------------
+
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| location_code | varchar(10)  | NO   | PRI | NULL    |       |
+| description   | varchar(100) | NO   |     | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+--------------
+DESCRIBE member
+--------------
+
++-------------+--------------+------+-----+---------+-------+
+| Field       | Type         | Null | Key | Default | Extra |
++-------------+--------------+------+-----+---------+-------+
+| member_id   | int          | NO   | PRI | NULL    |       |
+| member_name | varchar(100) | NO   |     | NULL    |       |
+| phone       | varchar(20)  | YES  |     | NULL    |       |
+| join_date   | date         | NO   |     | NULL    |       |
++-------------+--------------+------+-----+---------+-------+
+--------------
+DESCRIBE tool
+--------------
+
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| tool_id       | int          | NO   | PRI | NULL    |       |
+| tool_name     | varchar(100) | NO   |     | NULL    |       |
+| category      | varchar(50)  | NO   |     | NULL    |       |
+| purchase_date | date         | NO   |     | NULL    |       |
+| location_code | varchar(10)  | NO   | MUL | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+--------------
+DESCRIBE certification
+--------------
+
++-----------+--------------+------+-----+---------+-------+
+| Field     | Type         | Null | Key | Default | Extra |
++-----------+--------------+------+-----+---------+-------+
+| cert_id   | int          | NO   | PRI | NULL    |       |
+| cert_name | varchar(100) | NO   |     | NULL    |       |
++-----------+--------------+------+-----+---------+-------+
+--------------
+DESCRIBE tool_requirement
+--------------
+
++---------+------+------+-----+---------+-------+
+| Field   | Type | Null | Key | Default | Extra |
++---------+------+------+-----+---------+-------+
+| tool_id | int  | NO   | PRI | NULL    |       |
+| cert_id | int  | NO   | PRI | NULL    |       |
++---------+------+------+-----+---------+-------+
+--------------
+DESCRIBE member_certification
+--------------
+
++-----------------+------+------+-----+---------+-------+
+| Field           | Type | Null | Key | Default | Extra |
++-----------------+------+------+-----+---------+-------+
+| member_id       | int  | NO   | PRI | NULL    |       |
+| cert_id         | int  | NO   | PRI | NULL    |       |
+| completion_date | date | NO   |     | NULL    |       |
++-----------------+------+------+-----+---------+-------+
+--------------
+DESCRIBE borrowing
+--------------
+
++-------------+------+------+-----+---------+-------+
+| Field       | Type | Null | Key | Default | Extra |
++-------------+------+------+-----+---------+-------+
+| borrow_id   | int  | NO   | PRI | NULL    |       |
+| member_id   | int  | NO   | MUL | NULL    |       |
+| tool_id     | int  | NO   | MUL | NULL    |       |
+| borrow_date | date | NO   |     | NULL    |       |
+| return_date | date | YES  |     | NULL    |       |
++-------------+------+------+-----+---------+-------+
+
